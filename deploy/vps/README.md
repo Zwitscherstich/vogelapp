@@ -17,6 +17,20 @@ except through YunoHost's nginx. RAM use is roughly 300–500 MB.
 
 Below, `db.example.com` stands for the subdomain you choose.
 
+**Current setup (path variant, no own subdomain):** the API lives at
+`https://elters-reisen.de/vogelapp-db`. Differences to the steps below:
+
+- No DNS entry and no `yunohost domain add`. Instead the YunoHost **Redirect**
+  app is installed at `elters-reisen.de/vogelapp-db` with visitor access. It
+  only makes the path public (otherwise YunoHost's SSO login catches it).
+- `.env`: `PUBLIC_URL=https://elters-reisen.de/vogelapp-db`.
+- nginx: use `nginx/vogelapp-path.conf` and copy it to
+  `/etc/nginx/conf.d/elters-reisen.de.d/vogelapp-path.conf`. It routes
+  `/vogelapp-db/rest/v1/` and `/vogelapp-db/storage/v1/`, allows 50 MB uploads
+  and adds the CORS headers the storage API doesn't send itself.
+- The files live in `/home/admin/vogelapp` instead of `/opt/vogelapp`.
+- On Vercel: `NEXT_PUBLIC_SUPABASE_URL=https://elters-reisen.de/vogelapp-db`.
+
 ## 1. Check the server
 
 ```sh
@@ -150,6 +164,23 @@ docker compose exec -T db pg_restore -U supabase_admin -d postgres --clean --if-
 rm -rf volumes/storage && tar -xzf backups/photos-Mon.tar.gz -C volumes
 docker compose start rest storage
 ```
+
+## Maintenance and YunoHost upgrades
+
+- YunoHost upgrades and `yunohost tools regen-conf` only rewrite YunoHost's own
+  nginx files. Files in `/etc/nginx/conf.d/<domain>.d/` (where our nginx file
+  lives) are included but never touched.
+- Keep the Redirect app at `/vogelapp-db`. It is the "public" switch: without
+  it, YunoHost's SSO login catches the path and the app gets no data.
+- YunoHost backups contain neither the nginx file nor this folder (database,
+  photos). The nginx file is in this repo; the data is covered by `backup.sh`.
+- After big YunoHost upgrades, open
+  `https://elters-reisen.de/vogelapp-db/storage/v1/status` as a quick check
+  (should answer 200 with an empty page).
+- Always run `sudo nginx -t` before `sudo systemctl reload nginx`. A broken
+  file would otherwise block every nginx reload on the server.
+- To remove everything: delete the nginx file, reload nginx, then
+  `docker compose down` here.
 
 ## Updating
 
