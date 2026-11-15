@@ -30,6 +30,11 @@ Below, `db.example.com` stands for the subdomain you choose.
   and adds the CORS headers the storage API doesn't send itself.
 - The files live in `/home/admin/vogelapp` instead of `/opt/vogelapp`.
 - On Vercel: `NEXT_PUBLIC_SUPABASE_URL=https://elters-reisen.de/vogelapp-db`.
+- Data was copied without pg_dump (no database password for the old project):
+  `schema.sql` creates tables, policies and the `fotos` bucket, then
+  `copy-data.mjs` copies all rows through the REST APIs with their ids, then
+  the id sequences are set to `max(id)` with `setval(...)`. Step 5 below is
+  the pg_dump way for when the password is available.
 
 ## 1. Check the server
 
