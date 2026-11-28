@@ -87,6 +87,12 @@ export default function BeobachtungenPage() {
       artenMap.set(a.beobachtung_id, liste);
     }
 
+    // Arten je Beobachtung alphabetisch anzeigen (Reihenfolge aus der
+    // Datenbank ist die Erfassungsreihenfolge und wirkt zufaellig).
+    for (const liste of artenMap.values()) {
+      liste.sort((a, b) => a.localeCompare(b, "de"));
+    }
+
     // Fotos nach Beobachtung gruppieren
     const fotosMap = new Map<number, string[]>();
     for (const f of fotoRows) {

@@ -147,6 +147,11 @@ export default function DashboardPage() {
       artenMap.set(a.beobachtung_id, liste);
     }
 
+    // Arten je Beobachtung alphabetisch (auch fuer Export und Anzeige).
+    for (const liste of artenMap.values()) {
+      liste.sort((a, b) => a.localeCompare(b, "de"));
+    }
+
     const ergebnisse: BeobachtungMitArten[] = beob.map((b) => ({
       ...b,
       vogelarten: artenMap.get(b.id) ?? [],
