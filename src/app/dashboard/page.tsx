@@ -114,6 +114,8 @@ function landAnzeige(code: string): { name: string; flagge: string } {
 export default function DashboardPage() {
   const [beobachtungen, setBeobachtungen] = useState<BeobachtungMitArten[]>([]);
   const [laden, setLaden] = useState(true);
+  // Aufgeklapptes Land in "Arten nach Land" (Kfz-Kennzeichen oder "–").
+  const [offenesLand, setOffenesLand] = useState<string | null>(null);
 
   const ladeDaten = useCallback(async () => {
     // Verknüpfungen seitenweise laden – sonst schneidet PostgREST bei 1000
@@ -210,7 +212,14 @@ export default function DashboardPage() {
     const laenderArten = [...artenProLand.entries()]
       .map(([land, arten]) => {
         const { name, flagge } = landAnzeige(land);
-        return { land, name, flagge, arten: arten.size };
+        return {
+          land,
+          name,
+          flagge,
+          arten: arten.size,
+          // Fuer die aufklappbare Liste unter den Laenderkarten.
+          artenListe: [...arten].sort((a, b) => a.localeCompare(b, "de")),
+        };
       })
       .sort((a, b) => b.arten - a.arten || a.name.localeCompare(b.name, "de"));
 
@@ -729,6 +738,10 @@ export default function DashboardPage() {
     );
   }
 
+  const ausgewaehltesLand = offenesLand
+    ? stats.laenderArten.find((l) => l.land === offenesLand)
+    : undefined;
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -777,9 +790,17 @@ export default function DashboardPage() {
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
           {stats.laenderArten.map((l) => (
-            <div
+            <button
               key={l.land}
-              className="bg-stone-50 border border-stone-200 rounded-lg p-4 text-center"
+              type="button"
+              onClick={() => setOffenesLand(offenesLand === l.land ? null : l.land)}
+              aria-expanded={offenesLand === l.land}
+              title={`Arten in ${l.name} anzeigen`}
+              className={`rounded-lg p-4 text-center border transition-colors ${
+                offenesLand === l.land
+                  ? "bg-emerald-50 border-emerald-400 ring-1 ring-emerald-300"
+                  : "bg-stone-50 border-stone-200 hover:bg-stone-100 hover:border-stone-300"
+              }`}
             >
               <p className="text-2xl mb-1" aria-hidden>
                 {l.flagge}
@@ -789,9 +810,49 @@ export default function DashboardPage() {
               {l.name !== l.land && (
                 <p className="text-[10px] text-stone-400">{l.land}</p>
               )}
-            </div>
+              <p className="text-[10px] text-stone-400 mt-1">
+                {offenesLand === l.land ? "▲ schließen" : "▼ Arten anzeigen"}
+              </p>
+            </button>
           ))}
         </div>
+
+        {ausgewaehltesLand && (
+          <div className="mt-4 border-t border-stone-200 pt-4">
+            <div className="flex items-center gap-2 mb-2">
+              <p className="text-sm font-medium text-stone-700">
+                {ausgewaehltesLand.flagge} Arten in {ausgewaehltesLand.name}
+                <span className="text-stone-400 font-normal">
+                  {" "}
+                  ({ausgewaehltesLand.arten})
+                </span>
+              </p>
+              <button
+                onClick={() => setOffenesLand(null)}
+                className="ml-auto text-xs text-stone-400 hover:text-stone-600"
+                title="Liste schließen"
+              >
+                ✕
+              </button>
+            </div>
+            {ausgewaehltesLand.artenListe.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {ausgewaehltesLand.artenListe.map((art) => (
+                  <span
+                    key={art}
+                    className="bg-emerald-50 text-emerald-800 border border-emerald-100 px-2 py-0.5 rounded text-sm"
+                  >
+                    {art}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-stone-500">
+                Für dieses Land sind noch keine Arten erfasst.
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Motivations-Banner */}
