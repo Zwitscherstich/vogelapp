@@ -58,12 +58,16 @@ export async function snapshotAktualisieren(): Promise<Snapshot | null> {
       else gesamt.set(z.vogelart_id, { name, anzahl: 1 });
     }
 
+    // Arten je Beobachtung alphabetisch -- die Datenbank liefert sie in
+    // Erfassungsreihenfolge, die im Sheet zufaellig wirkt.
     const beobachtungen: SnapshotBeobachtung[] = beobResult.data.map((b) => ({
       id: b.id,
       datum: b.datum,
       ort: b.ort,
       land: b.land,
-      arten: proBeobachtung.get(b.id) ?? [],
+      arten: (proBeobachtung.get(b.id) ?? []).sort((x, y) =>
+        x.name.localeCompare(y.name, "de")
+      ),
     }));
 
     const topArten: TopArt[] = [...gesamt.entries()]

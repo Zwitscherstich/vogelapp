@@ -454,24 +454,44 @@ export default function SchnellZugabeSheet({
 
               {zielListeOffen && (
                 <div className="border-b border-stone-200 max-h-52 overflow-y-auto">
-                  {snapshot!.beobachtungen.map((b) => (
-                    <button
-                      key={b.id}
-                      onClick={() => {
-                        setZielId(b.id);
-                        setZielListeOffen(false);
-                        setZielZurueckgesetzt(false);
-                      }}
-                      className={`block w-full text-left px-4 py-2.5 text-sm border-b border-stone-100 ${
-                        b.id === zielId ? "bg-emerald-50 text-emerald-800" : ""
-                      }`}
-                    >
-                      {b.ort} ({b.land})
-                      <span className="text-stone-400 ml-2 text-xs">
-                        {datumKurz(b.datum)} · {b.arten.length} Arten
-                      </span>
-                    </button>
-                  ))}
+                  {snapshot!.beobachtungen.map((b) => {
+                    // Namen direkt in der Liste, alphabetisch -- sonst muesste
+                    // man erst das Ziel waehlen, um zu sehen, was dort schon
+                    // gespeichert ist.
+                    const artenNamen = b.arten
+                      .map((a) => a.name)
+                      .sort((a, c) => a.localeCompare(c, "de"));
+                    return (
+                      <button
+                        key={b.id}
+                        onClick={() => {
+                          setZielId(b.id);
+                          setZielListeOffen(false);
+                          setZielZurueckgesetzt(false);
+                        }}
+                        className={`block w-full text-left px-4 py-2.5 text-sm border-b border-stone-100 ${
+                          b.id === zielId ? "bg-emerald-50 text-emerald-800" : ""
+                        }`}
+                      >
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="font-medium">
+                            {b.ort} ({b.land})
+                          </span>
+                          <span className="text-stone-400 text-xs shrink-0">
+                            {datumKurz(b.datum)}
+                          </span>
+                        </span>
+                        <span
+                          className="block text-xs text-stone-500 mt-0.5 line-clamp-2"
+                          title={artenNamen.join(", ")}
+                        >
+                          {artenNamen.length > 0
+                            ? artenNamen.join(", ")
+                            : "Noch keine Arten"}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
