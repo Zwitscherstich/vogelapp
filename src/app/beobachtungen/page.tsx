@@ -145,6 +145,7 @@ export default function BeobachtungenPage() {
     if (!s) return true;
     return (
       b.ort.toLowerCase().includes(s) ||
+      b.land.toLowerCase().includes(s) ||
       b.datum.includes(s) ||
       b.vogelarten.some((v) => v.toLowerCase().includes(s)) ||
       (b.kommentar && b.kommentar.toLowerCase().includes(s))
@@ -235,7 +236,7 @@ export default function BeobachtungenPage() {
           type="text"
           value={suchbegriff}
           onChange={(e) => setSuchbegriff(e.target.value)}
-          placeholder="Suchen (Datum, Ort, Vogelart)..."
+          placeholder="Suchen (Datum, Ort, Land, Vogelart)..."
           className="border border-stone-300 rounded px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-emerald-500"
         />
         <div className="flex gap-1 flex-wrap">
@@ -312,6 +313,11 @@ export default function BeobachtungenPage() {
                             <span>📅 {formatDatum(b.datum)}</span>
                           )}
                           {ansicht !== "ort" && <span>📍 {b.ort} ({b.land})</span>}
+                          {/* In der Orts-Ansicht steckt der Ort in der Ueberschrift --
+                              das Land muss trotzdem sichtbar sein, sonst findet die
+                              Suche nach der Landeskennung zwar Treffer, zeigt sie
+                              aber nirgends an. */}
+                          {ansicht === "ort" && <span>🌍 {b.land}</span>}
                           {ansicht !== "vogelart" && (
                             <span
                               className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-medium"
